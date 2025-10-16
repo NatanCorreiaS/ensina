@@ -1,8 +1,7 @@
-<!-- Chat UI - Dark theme (styles in app.css) -->
 <div class="chat-app" role="application" aria-label="Chat de LLM">
   <header class="chat-header">
     <div class="brand">
-      <h1 class="title">{{title()}} Chat</h1>
+      <h1 class="title">Ensina Chat</h1>
       <span class="subtitle">Qual a maneira mais didática de ensinar, senão uma conversa?</span>
     </div>
   </header>
@@ -11,22 +10,26 @@
     <div class="messages" aria-live="polite" aria-relevant="additions">
       <ng-container *ngFor="let msg of messages; let i = index">
         <article class="message" [attr.data-index]="i" role="article">
-          >
           <div class="avatar" aria-hidden="true">
-            <span *ngIf="msg.role === 'user'" class="avatar-user">U</span>
-            <span *ngIf="msg.role === 'assistant'" class="avatar-assistant">A</span>
+            <span *ngIf="msg.role === 'user'" class="avatar-user">Usuário</span>
+            <span *ngIf="msg.role === 'assistant'" class="avatar-assistant">Assistente</span>
           </div>
           <div class="message-body">
             <div class="message-meta">
               <span class="role">{{ msg.role === 'user' ? 'Você' : 'Assistente' }}</span>
               <time class="time" *ngIf="msg.time">{{ msg.time }}</time>
             </div>
-            <div class="message-content" [innerText]="msg.content"></div>
+
+            <div class="message-content">
+              <div *ngIf="msg.role === 'assistant' && msg.htmlContent" [innerHTML]="msg.htmlContent"></div>
+              <div *ngIf="msg.role === 'user'">{{ msg.content }}</div>
+            </div>
+
             <div class="message-actions">
               <button
                 class="btn tiny"
                 (click)="copyMessage(msg.content)"
-                title="Copiar"
+                title="Copiar texto original"
                 aria-label="Copiar mensagem"
               >
                 Copiar
@@ -45,9 +48,8 @@
         </article>
       </ng-container>
 
-      <!-- Typing / streaming indicator -->
       <div class="message assistant typing" *ngIf="isTyping">
-        <div class="avatar"><span class="avatar-assistant">A</span></div>
+        <div class="avatar"><span class="avatar-assistant">Assistente</span></div>
         <div class="message-body">
           <div class="message-content typing-dots" aria-hidden="true">
             <span>.</span><span>.</span><span>.</span>
@@ -55,7 +57,6 @@
         </div>
       </div>
 
-      <!-- Empty state -->
       <div class="empty-state" *ngIf="messages.length === 0">
         <p>Comece a conversar com o modelo — digite uma pergunta abaixo.</p>
       </div>
