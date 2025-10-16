@@ -25,7 +25,7 @@ export class App implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   // Injeta o DomSanitizer para renderizar HTML de forma segura
   private readonly sanitizer = inject(DomSanitizer);
-  private readonly apiUrl = 'http://localhost:3000';
+  private readonly apiUrl = 'https://ensina-api.onrender.com';
 
   private abortController: AbortController | null = null;
 
@@ -111,7 +111,7 @@ export class App implements OnInit, OnDestroy {
 
         for (const event of events) {
           if (event.startsWith('event: message')) {
-            const dataLine = event.split('\n').find(line => line.startsWith('data:'));
+            const dataLine = event.split('\n').find((line) => line.startsWith('data:'));
             if (dataLine) {
               const payload = JSON.parse(dataLine.substring(5));
               // 1. Adiciona o novo texto (markdown) ao conteúdo da mensagem
@@ -121,7 +121,9 @@ export class App implements OnInit, OnDestroy {
               const rawHtml = marked.parse(assistantMessage.content);
 
               // 3. Sanitiza e atualiza a propriedade htmlContent para renderização segura
-              assistantMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(rawHtml as string);
+              assistantMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(
+                rawHtml as string,
+              );
             }
           } else if (event.startsWith('event: done')) {
             streamDone = true;
@@ -139,7 +141,7 @@ export class App implements OnInit, OnDestroy {
       }
       // Atualiza o HTML uma última vez para exibir a mensagem de erro/interrupção
       assistantMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(
-        marked.parse(assistantMessage.content) as string
+        marked.parse(assistantMessage.content) as string,
       );
     } finally {
       this.isTyping = false;
@@ -176,7 +178,7 @@ export class App implements OnInit, OnDestroy {
 
   copyMessage(text: string) {
     if (!text) return;
-    navigator.clipboard.writeText(text).catch(err => {
+    navigator.clipboard.writeText(text).catch((err) => {
       console.error('Falha ao copiar texto:', err);
     });
   }
